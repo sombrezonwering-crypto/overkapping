@@ -170,7 +170,19 @@
                 <div class="card-title">Maatvoering DAK 1 (Hoofddeel)</div>
                 <div class="form-group"><label>Strakke Breedte (in mm)</label><input type="number" id="maat_b_1" placeholder="Bijv. 6000" oninput="updateVakMaten(true); berekenOfferte();"></div>
                 <div class="form-group"><label>Strakke Diepte (in mm)</label><input type="number" id="maat_d_1" placeholder="Bijv. 3000" oninput="updateVakMaten(true); berekenOfferte();"></div>
-                <div class="form-group"><label>Goothoogte (Doorloop onderkant goot in mm)</label><input type="number" id="maat_h" placeholder="Bijv. 2200" oninput="updateVakMaten(false); berekenOfferte();"></div>
+                <div class="form-group"><label>1. Hoogte onderzijde muurplaat (in mm)</label><input type="number" id="maat_mp" placeholder="Bijv. 2500" oninput="window._mpLast='mp'; berekenOfferte(); updateVakMaten(false);"><div id="mp_hint" style="font-size:12px; color:#666; margin-top:4px;">Vul de muurplaat of de doorloophoogte in: de andere wordt berekend (max. doorloophoogte onderkant goot 3000 mm).</div></div>
+                <div class="form-group"><label>2. Doorloophoogte = onderkant goot (in mm, wordt berekend, aanpasbaar)</label><input type="number" id="maat_h" placeholder="Bijv. 2200" oninput="window._mpLast='h'; updateVakMaten(false); berekenOfferte();"></div>
+                <div class="form-group"><label>3. Hellingshoek dak</label>
+                    <div id="hoek_info" style="padding:8px 10px; background:#f4f6f8; border-radius:6px; font-size:14px;">-</div>
+                    <label class="checkbox-group" style="margin-top:6px;"><input type="checkbox" id="hoek_uitz" onchange="hoekToggle()"> Afwijkende hoek (uitzondering; alleen met spie polycarbonaat of lambrisering)</label><div id="hoek_nt" style="font-size:12px; color:#c0392b;"></div>
+                    <div id="hoek_box" style="display:none; margin-top:6px; padding:8px; border:1px solid #e74c3c; border-radius:6px;">
+                        <div style="display:flex; gap:8px;">
+                            <div style="flex:1;"><label style="font-size:12px;">Hoek (graden, 3 t/m 15)</label><input type="number" step="0.1" min="3" max="15" id="hoek_val" value="8" oninput="berekenOfferte(); updateVakMaten(false);"></div>
+                            <div style="flex:2;"><label style="font-size:12px;">Reden / opmerking (optioneel)</label><input type="text" id="hoek_reden" placeholder="Bijv. akkoord MB, bestaande dakrand" oninput="berekenOfferte();"></div>
+                        </div>
+                        <div style="font-size:12px; color:#c0392b; margin-top:4px;">MB werkt standaard met 8,0° (14,05 cm per meter). Bij een andere hoek zijn het afschot en de muurprofielhoogte anders; spie en lambrisering worden ter plaatse op maat gemaakt. De offerte kan gewoon verstuurd worden; MB wordt daarna gebeld.</div>
+                    </div>
+                </div>
                 <div class="form-group"><label>Goot & Sierlijst</label><select id="goot_type" onchange="berekenOfferte()"><option value="Standaard / Vlak">Standaard / Vlak</option><option value="Ronde Gootkap">Ronde Gootkap</option><option value="Goot XL">Goot XL</option></select></div>
             </div>
 
@@ -200,8 +212,8 @@
                 <div class="form-group">
                     <label>Aantal Staanders Voorzijde (Bepaalt aantal vakken)</label>
                     <select id="aantal_staanders" onchange="updateVakZichtbaarheid(); updateVakMaten(true); berekenOfferte();">
-                        <option value="2">2 Staanders (1 Vak)</option>
-                        <option value="3" selected>3 Staanders (2 Vakken)</option>
+                        <option value="2" selected>2 Staanders (1 Vak)</option>
+                        <option value="3">3 Staanders (2 Vakken)</option>
                         <option value="4">4 Staanders (3 Vakken)</option>
                         <option value="5">5 Staanders (4 Vakken)</option>
                     </select>
@@ -211,7 +223,7 @@
                     <strong>Dagmaat Breedte (Gelijke verdeling):</strong> <span id="calc_dagmaat_voor" style="color:#8e44ad; font-weight:bold;">-</span><br>
                     <strong>Dagmaat Diepte (Zijwanden):</strong> <span id="calc_dagmaat_zij" style="color:#8e44ad; font-weight:bold;">-</span><br>
                     <hr style="border:0; border-top:1px dashed #ccc; margin:8px 0;">
-                    <strong>Berekend Afschot Dak (8°):</strong> <span id="calc_afschot">-</span><br>
+                    <strong>Berekend Afschot Dak:</strong> <span id="calc_afschot">-</span><br>
                     <strong>Bevestigingshoogte Muurprofiel:</strong> <span id="calc_muurhoogte">-</span>
                 </div>
                 <p style="font-size:11px; margin-top:10px; color:#666;">* Past u een breedte in Vak 1 aan? Dan verschuift de paal en rekent het systeem de andere vakken automatisch uit als restruimte.</p>
@@ -280,6 +292,13 @@
                     <div style="display:flex; gap:10px;">
                         <select id="led_type" style="flex:2;" onchange="berekenOfferte()"><option value="Geen">Geen</option><option value="1W Helder Wit">1W Helder Wit</option><option value="3W Warm Wit">3W Warm Wit (Dimbaar IO)</option></select>
                         <input type="number" id="led_aantal" placeholder="Stuks" style="flex:1;" oninput="berekenOfferte()">
+                    </div>
+                    <div id="ligger_box" style="display:none; margin-top:8px; padding:10px; background:#f0f7ff; border:1px solid #b6d4f5; border-radius:8px; font-size:13px; line-height:1.5;">
+                        <div id="ligger_txt"></div>
+                        <div style="display:flex; gap:10px; margin-top:6px;">
+                            <div style="flex:1;"><label style="font-size:12px;">Aantal liggers (leeg = automatisch)</label><input type="number" id="ligger_aantal" min="2" step="1" placeholder="auto" oninput="berekenOfferte()"></div>
+                        </div>
+                        <button type="button" class="btn btn-add" style="padding:6px 10px; margin-top:6px;" onclick="neemLedAdviesOver()">Neem advies over</button>
                     </div>
                 </div>
             </div>
@@ -585,6 +604,83 @@
         berekenOfferte();
     }
 
+    // ---- MB tabellen (Daken specificaties): breedte(cm) -> dakplaten; staanders per diepte [maxDiepte, aantal, markering] ----
+    // markering: 's2' = met statiek onder de goot 2 staanders mogelijk; 'g3' = bij goot door het midden 3 staanders
+    var MB_LINE_POLY = { 306:[3,[[500,2,'']]], 406:[4,[[500,2,'']]], 506:[5,[[500,2,'']]], 606:[6,[[400,2,''],[500,3,'s2']]], 706:[7,[[350,3,'s2'],[500,3,'']]], 806:[8,[[500,3,'']]], 906:[9,[[500,3,'']]], 1006:[10,[[500,4,'g3']]], 1106:[11,[[400,4,'g3'],[500,4,'']]], 1206:[12,[[400,4,'g3'],[500,4,'']]] };
+    var MB_LINE_GLAS = { 306:[4,[[400,2,'']]], 406:[5,[[400,2,'']]], 506:[6,[[400,2,'']]], 606:[7,[[250,2,''],[400,3,'s2']]], 706:[9,[[300,3,'s2'],[400,3,'']]], 806:[10,[[400,3,'']]], 906:[11,[[400,3,'']]], 1006:[12,[[350,4,'g3'],[400,4,'']]], 1106:[13,[[300,4,'g3'],[400,4,'']]], 1206:[14,[[300,4,'g3'],[400,4,'']]] };
+    var MB_SQUARE_GLAS = { 300:[4,[[400,2,'']]], 400:[5,[[400,2,'']]], 500:[6,[[400,2,'']]], 600:[7,[[400,2,'']]], 700:[8,[[400,3,'']]], 800:[9,[[400,3,'']]], 900:[10,[[400,3,'']]], 1000:[12,[[350,4,'g3'],[400,4,'']]], 1100:[13,[[300,4,'g3'],[400,4,'']]], 1200:[14,[[300,4,'g3'],[400,4,'']]] };
+    function liggerPlan(sys, dak, bMm, dMm) {
+        if (!(bMm > 0)) return null;
+        var glas = /Glas/i.test(dak) || /voor glas/i.test(dak), sand = /Sandwich/i.test(dak);
+        var tab, naam, maat;
+        if (/SOLID|BOLD/.test(sys) && !sand) { tab = MB_LINE_GLAS; naam = glas ? 'MB Line glasdak' : 'MB Line glazendak-tabel (ook voor polycarbonaat, conform MB-orderbevestiging 806 cm)'; maat = '13,6 x 13,6 cm, 250 cm lang'; }
+        else if (/CUBE/.test(sys) && glas) { tab = MB_SQUARE_GLAS; naam = 'MB Square glasdak'; maat = '19 x 25 cm, 300 cm lang'; }
+        else return null;
+        var bCm = Math.ceil(bMm / 10), dCm = Math.round(dMm / 10);
+        var keys = Object.keys(tab).map(Number).sort(function (x, y) { return x - y; });
+        var rij = keys.filter(function (k) { return k >= bCm; })[0];
+        var res = { tabel: naam, platen: 0, liggers: 0, auto: 0, vakken: 0, hoh: 0, plaat: 0, staanders: 0, statNote: '', staanderMaat: maat, buiten: '', rijB: rij };
+        var vakken;
+        if (!rij) { var last = keys[keys.length - 1]; res.buiten = 'Breedte ' + bCm + ' cm is breder dan de MB-tabel (max. ' + last + ' cm): aantallen zelf bepalen.'; vakken = Math.max(1, Math.ceil((bMm - 60) / 1000)); res.rijB = last; }
+        else {
+            vakken = tab[rij][0];
+            var segs = tab[rij][1], seg = segs[segs.length - 1];
+            if (dCm > 0) { for (var q = 0; q < segs.length; q++) { if (dCm <= segs[q][0]) { seg = segs[q]; break; } } }
+            res.staanders = seg[1];
+            res.statNote = seg[2] === 's2' ? 'met statiek onder de goot is 2 staanders mogelijk' : (seg[2] === 'g3' ? 'bij goot door het midden zijn 3 staanders mogelijk' : '');
+            var maxD = segs[segs.length - 1][0];
+            if (dCm > maxD) res.buiten = 'Diepte ' + dCm + ' cm is dieper dan de MB-tabel (max. ' + maxD + ' cm).';
+        }
+        res.auto = vakken + 1;
+        var ov = parseInt(document.getElementById('ligger_aantal').value) || 0;
+        res.liggers = ov >= 2 ? ov : res.auto;
+        res.vakken = res.liggers - 1; res.platen = res.vakken;
+        if (ov < 2 && rij) res.platen = vakken;
+        res.hoh = Math.round((bMm - 60) / res.vakken); res.plaat = res.hoh - 20;
+        res.spots = Math.max(0, res.liggers - 2) * 2;
+        res.trafo3w = Math.ceil(res.spots / 12); res.trafo1w = Math.ceil(res.spots / 24);
+        return res;
+    }
+
+    // ---- Hellingshoek: standaard MB 8,0 graden (0,1405); afwijking alleen via uitzondering met reden ----
+    var MB_K = 0.1405;
+    function hoekUitz() { var c = document.getElementById('hoek_uitz'); return !!(c && c.checked); }
+    function hoekGraden() { var v = parseFloat(document.getElementById('hoek_val').value); return (v >= 3 && v <= 15) ? v : null; }
+    function hoekFactor() { if (hoekUitz()) { var g = hoekGraden(); if (g !== null) return Math.tan(g * Math.PI / 180); } return MB_K; }
+    function hoekToggle() {
+        var u = hoekUitz();
+        if (u && !confirm('Let op: standaard is 8,0° (14,05 cm per meter). Een afwijkende hoek kan alleen met spie polycarbonaat of lambrisering, niet bij glas. Doorgaan?')) { document.getElementById('hoek_uitz').checked = false; u = false; }
+        document.getElementById('hoek_box').style.display = u ? 'block' : 'none';
+        if (!u) { document.getElementById('hoek_val').value = 8; document.getElementById('hoek_reden').value = ''; }
+        berekenOfferte(); updateVakMaten(false);
+    }
+    function hoekUpdate(flat, d1, afs, sys, dak) {
+        var el = document.getElementById('hoek_info'); if (!el) return;
+        var _cb = document.getElementById('hoek_uitz'), _glas = /Glas/i.test(dak || '');
+        if (_cb) {
+            if (_glas && _cb.checked) { _cb.checked = false; document.getElementById('hoek_box').style.display = 'none'; document.getElementById('hoek_val').value = 8; document.getElementById('hoek_reden').value = ''; }
+            _cb.disabled = _glas || flat;
+            var _nt = document.getElementById('hoek_nt'); if (_nt) _nt.textContent = _glas ? 'Bij glas is de spie vast: alleen 8,0° mogelijk.' : (flat ? 'Plat dak: geen hoek.' : '');
+        }
+        var std = 'Standaard MB: <b>8,0°</b> (14,05 cm per meter)';
+        if (flat) { el.innerHTML = '<b>0°</b> – plat dak, geen afschot bij dit model.'; return; }
+        var g = Math.atan(hoekFactor()) * 180 / Math.PI;
+        var txt = hoekUitz() ? '<span style="color:#c0392b;"><b>Afwijkende hoek ' + g.toFixed(1).replace('.', ',') + '°</b></span> (' + (hoekFactor() * 100).toFixed(2).replace('.', ',') + ' cm per meter)' : std;
+        if (d1 > 0) txt += ' – afschot <b>' + afs + ' mm</b> bij ' + d1 + ' mm diepte';
+        el.innerHTML = txt + '.';
+        if (hoekUitz()) {
+            if (hoekGraden() === null) maatFouten.push('Afwijkende hoek: vul een hoek tussen 3 en 15 graden in.');
+        }
+    }
+
+    function neemLedAdviesOver() {
+        if (!window._ligger || !(window._ligger.spots > 0)) return;
+        var t = document.getElementById('led_type');
+        if (t.value === 'Geen') t.value = '3W Warm Wit';
+        document.getElementById('led_aantal').value = window._ligger.spots;
+        berekenOfferte();
+    }
+
     function updateVakMaten(forceReset = false) {
         let b1 = parseInt(document.getElementById('maat_b_1').value) || 0;
         let d1 = parseInt(document.getElementById('maat_d_1').value) || 0;
@@ -787,7 +883,40 @@ let maatFouten = [];   // meldingen: maat buiten prijslijst (blokkeert offerte/v
         maatFouten = [];
         var b1 = parseInt(document.getElementById('maat_b_1').value) || 0;
         var d1 = parseInt(document.getElementById('maat_d_1').value) || 0;
-        var hIn = parseInt(document.getElementById('maat_h').value) || 0; 
+        var _flat = /LAMELLENDAK|PRIME|DYNAMIC|ADVANCED|ADAPTIVE|CUBE|CARPORT/.test(sys);
+        if (/Glas/i.test(dak) && hoekUitz()) { document.getElementById('hoek_uitz').checked = false; document.getElementById('hoek_box').style.display = 'none'; document.getElementById('hoek_val').value = 8; document.getElementById('hoek_reden').value = ''; }
+        var _k = hoekFactor();
+        var _afs = (d1 > 0 && !_flat) ? Math.round(d1 * _k) : 0;
+        hoekUpdate(_flat, d1, _afs, sys, dak);
+        if (window._mpLast === 'mp') {
+            var _mpv = parseInt(document.getElementById('maat_mp').value) || 0;
+            document.getElementById('maat_h').value = _mpv > 0 ? Math.max(0, _mpv - _afs) : '';
+        } else {
+            var _hv = parseInt(document.getElementById('maat_h').value) || 0;
+            document.getElementById('maat_mp').value = _hv > 0 ? _hv + _afs : '';
+        }
+        var hIn = parseInt(document.getElementById('maat_h').value) || 0;
+        var _hint = document.getElementById('mp_hint');
+        if (_hint) {
+            if (hIn > 0) _hint.textContent = (window._mpLast === 'mp' ? 'Berekende goothoogte (doorloop): ' + hIn + ' mm' : 'Onderzijde muurplaat: ' + (hIn + _afs) + ' mm') + (_afs > 0 ? ' (afschot dak ' + _afs + ' mm bij ' + d1 + ' mm diepte).' : ' (geen afschot bij dit model).');
+            else _hint.textContent = 'Vul de goothoogte of de muurplaat in: de andere wordt berekend (max. goothoogte 3000 mm).';
+        }
+        // ---- Liggers, dakplaten, staanders & lichtplan: tabellen uit MB "Daken specificaties" ----
+        var lig = liggerPlan(sys, dak, b1, d1);
+        window._ligger = lig;
+        var _lb = document.getElementById('ligger_box');
+        if (_lb) {
+            if (lig) {
+                _lb.style.display = 'block';
+                var _ov = parseInt(document.getElementById('ligger_aantal').value) || 0;
+                var _t = '<b>MB-tabel ' + lig.tabel + ' (' + lig.rijB + ' cm breed):</b> ' + lig.platen + ' dakplaten, <b>' + lig.liggers + ' liggers</b>' + (lig.liggers !== lig.auto ? ' (handmatig; MB-tabel: ' + lig.auto + ')' : '') + '.';
+                if (lig.staanders) _t += '<br><b>Staanders (MB):</b> ' + lig.staanders + (lig.statNote ? ' – ' + lig.statNote : '') + ' (' + lig.staanderMaat + ').';
+                if (lig.buiten) _t += '<br><span style="color:#c0392b;">⚠️ ' + lig.buiten + '</span>';
+                _t += '<br><b>Advies verlichting:</b> ' + (lig.spots > 0 ? lig.spots + ' spots (2 per binnenligger, de 2 buitenste liggers geen spots), dimbaar 3W: ' + lig.trafo3w + ' trafo' + (lig.trafo3w > 1 ? "'s" : '') : 'geen spots tussen de liggers mogelijk') + '.';
+                document.getElementById('ligger_txt').innerHTML = _t;
+            } else { _lb.style.display = 'none'; }
+        }
+        if (hIn > 3000) maatFouten.push('Goothoogte ' + hIn + ' mm is hoger dan de maximale goothoogte van 3000 mm.');
         
         var goot = hIn;
         var afschot = 0;
@@ -798,7 +927,7 @@ let maatFouten = [];   // meldingen: maat buiten prijslijst (blokkeert offerte/v
                 afschot = 0;
                 muurhoogte = goot;
             } else {
-                afschot = Math.round(d1 * 0.1405); 
+                afschot = Math.round(d1 * hoekFactor()); 
                 muurhoogte = goot > 0 ? (goot + afschot) : 0;
             }
         }
@@ -1086,9 +1215,10 @@ addOrderItem(`[${vak.titel}] ${type} (${kast}) ${bestelmaatTxt} | ${kleur} | ${s
         document.getElementById('print_productiematen').innerHTML = `
             <strong>Strakke Maat (Deel 1):</strong> Breedte: ${b1}mm • Diepte: ${d1}mm<br>
             ${document.getElementById('has_deel2').checked ? `<strong>Strakke Maat (Deel 2):</strong> Breedte: ${document.getElementById('maat_b_2').value}mm • Diepte: ${document.getElementById('maat_d_2').value}mm<br>` : ''}
-            <strong>Berekend Afschot (8 graden):</strong> ${afschot > 0 ? afschot + ' mm' : '-'}<br>
+            <strong>Hellingshoek:</strong> ${afschot > 0 ? (Math.atan(hoekFactor()) * 180 / Math.PI).toFixed(1).replace('.', ',') + '°' + (hoekUitz() ? ' (afwijkend van standaard 8,0°' + (document.getElementById('hoek_reden').value ? ', ' + escHtml(document.getElementById('hoek_reden').value) : '') + ')' : '') : '0°'} • <strong>Afschot:</strong> ${afschot > 0 ? afschot + ' mm' : '-'}<br>
             <strong>Muurprofiel Bevestigingshoogte:</strong> ${muurhoogte > 0 ? muurhoogte + ' mm' : '-'}<br>
-            <strong>Goothoogte (Doorloop):</strong> ${goot > 0 ? goot + ' mm' : '-'}<span style="color:#e74c3c; font-weight:bold;">${glasmaatWaarschuwing}</span><br>
+            <strong>Doorloophoogte (onderkant goot):</strong> ${goot > 0 ? goot + ' mm' : '-'}<span style="color:#e74c3c; font-weight:bold;">${glasmaatWaarschuwing}</span><br>
+            ${lig ? `<strong>Liggers:</strong> ${lig.liggers} • dakplaten: ${lig.platen}${lig.staanders ? ' • staanders (MB): ' + lig.staanders : ''}<br><strong>Lichtplan (advies):</strong> ${lig.spots > 0 ? lig.spots + ' LED spots, 2 per binnenligger (buitenste liggers geen spots)' : '-'}${(parseInt(document.getElementById('led_aantal').value) || 0) > 0 ? ' • gekozen: ' + document.getElementById('led_aantal').value + ' spots' : ''}<br>` : ''}
             <strong>HWA Positie:</strong> ${document.getElementById('hwa_positie').value} -> ${document.getElementById('hwa_afvoer').value}
         `;
 
@@ -1122,9 +1252,17 @@ addOrderItem(`[${vak.titel}] ${type} (${kast}) ${bestelmaatTxt} | ${kleur} | ${s
         txt += "--- MATEN & DAK ---\n";
         txt += "Breedte: " + document.getElementById('maat_b_1').value + " mm\n";
         txt += "Diepte: " + document.getElementById('maat_d_1').value + " mm\n";
-        txt += "Goothoogte (Doorloop): " + gootTxt + " mm\n";
+        txt += "Doorloophoogte (onderkant goot): " + gootTxt + " mm\n";
+        txt += "Hellingshoek: " + (afschotTxt !== "-" ? (Math.atan(hoekFactor()) * 180 / Math.PI).toFixed(1) + " graden" + (hoekUitz() ? " (LET OP afwijkend van standaard 8,0; MB nog bellen" + (document.getElementById('hoek_reden').value ? "; " + document.getElementById('hoek_reden').value : "") + ")" : "") : "0 graden (plat)") + "\n";
         txt += "Afschot: " + afschotTxt + "\n";
-        txt += "Muurprofiel (Bevestiging): " + muurTxt + "\n\n";
+        txt += "Onderzijde muurplaat: " + (parseInt(document.getElementById('maat_mp').value) || 0) + " mm\n";
+        txt += "Muurprofiel (Bevestiging): " + muurTxt + "\n";
+        if (window._ligger) {
+            var _L = window._ligger;
+            txt += "Liggers: " + _L.liggers + " | dakplaten: " + _L.platen + (_L.staanders ? " | staanders volgens MB-tabel: " + _L.staanders + (_L.statNote ? " (" + _L.statNote + ")" : "") : "") + "\n";
+            txt += "Lichtplan (advies): " + (_L.spots > 0 ? _L.spots + " LED spots, 2 per binnenligger, buitenste liggers geen spots" : "-") + " | gekozen: " + (parseInt(document.getElementById('led_aantal').value) || 0) + " spots " + document.getElementById('led_type').value + "\n";
+        }
+        txt += "\n";
 
         txt += inkoopLog.join('\n');
         txt += "\n\nTOTAAL INKOOP: " + document.getElementById('print_inkoop_totaal').innerText + "\n";
@@ -1753,6 +1891,7 @@ window.OFFA = (function () {
       return { klant: k, items: [{ naam: 'Overkapping', waarden: w }], hl: rijen('hoeklijn-row-'), mw: rijen('mw-row-'), fotoBuffer: [] };
     },
     setState: function (s) {
+      window._mpLast = 'h';
       Object.keys(s.klant || {}).forEach(function (id) { if ($(id)) $(id).value = s.klant[id]; });
       var w = (s.items && s.items[0] && s.items[0].waarden) || {};
       $('hoeklijnenContainer').innerHTML = ''; $('maatwerkContainer').innerHTML = ''; hoeklijnTeller = 0; maatwerkTeller = 0;
